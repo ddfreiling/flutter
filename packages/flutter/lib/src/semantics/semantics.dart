@@ -4908,7 +4908,12 @@ class _SemanticsSortGroup implements Comparable<_SemanticsSortGroup> {
 
         final Offset nextCenter = _pointInParentCoordinates(nextNode, nextNode.rect.center);
         final Offset centerDelta = nextCenter - center;
-        // When centers coincide, direction is 0.0.
+        if (centerDelta == Offset.zero) {
+          // Coincident centers have no direction. Leave their order to the
+          // start node tie-break below, so that it does not depend on how many
+          // other nodes share the same center.
+          continue;
+        }
         final double direction = centerDelta.direction;
         final bool isLtrAndForward =
             textDirection == TextDirection.ltr &&
@@ -4933,7 +4938,12 @@ class _SemanticsSortGroup implements Comparable<_SemanticsSortGroup> {
         if (verticalDiff != 0) {
           return -verticalDiff;
         }
-        return -aTopLeft.dx.compareTo(bTopLeft.dx);
+        final int horizontalDiff = aTopLeft.dx.compareTo(bTopLeft.dx);
+        if (horizontalDiff != 0) {
+          return -horizontalDiff;
+        }
+        // Keep paint order for nodes with the same top-left corner.
+        return -nodes.indexOf(a).compareTo(nodes.indexOf(b));
       });
 
     void search(int id) {

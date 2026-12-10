@@ -577,6 +577,34 @@ void main() {
     expect(results, orderedEquals(expectedResults));
   });
 
+  test('Traversal order of children with the same rect does not depend on how many there are', () {
+    // Full-window siblings, such as a route and overlay entries, share a rect.
+    // Adding a third one must not reorder the first two: on web, a reorder
+    // moves the DOM subtree of the whole route.
+    const rect = Rect.fromLTRB(0.0, 0.0, 800.0, 600.0);
+    final first = SemanticsNode()..rect = rect;
+    final second = SemanticsNode()..rect = rect;
+    final third = SemanticsNode()..rect = rect;
+    final root = SemanticsNode()..rect = rect;
+    final config = SemanticsConfiguration()..textDirection = TextDirection.ltr;
+
+    root.updateWith(config: config, childrenInInversePaintOrder: <SemanticsNode>[first, second]);
+    expect(root.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder), <SemanticsNode>[
+      first,
+      second,
+    ]);
+
+    root.updateWith(
+      config: config,
+      childrenInInversePaintOrder: <SemanticsNode>[first, second, third],
+    );
+    expect(root.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder), <SemanticsNode>[
+      first,
+      second,
+      third,
+    ]);
+  });
+
   test('toStringDeep respects childOrder parameter', () {
     final child1 = SemanticsNode()..rect = const Rect.fromLTRB(15.0, 0.0, 20.0, 5.0);
     final child2 = SemanticsNode()..rect = const Rect.fromLTRB(10.0, 0.0, 15.0, 5.0);
